@@ -29,9 +29,12 @@ protected:
 	// Window flags that will be passed to the ImGui window that contains whatever you draw in ImGuiUpdate();
 	ImGuiWindowFlags WindowFlags = ImGuiWindowFlags_NoTitleBar |
 		                           ImGuiWindowFlags_NoResize |
-                                   ImGuiWindowFlags_NoMove;
- 
+                                   ImGuiWindowFlags_NoMove |
+                                   ImGuiWindowFlags_NoBringToFrontOnFocus |
+                                   ImGuiWindowFlags_NoDocking;
+
 private:
-	ImVec2 CachedWindowPosition = ImVec2(0, 0);
-	ImVec2 CachedWindowSize = ImVec2(0, 0);
+	// ImGui context of the Slate window this widget currently lives in (shared by all editor widgets in that window).
+	TSharedPtr<FImGuiContext> Context;
+	int32 LastDrawnFrame = -1;
 };

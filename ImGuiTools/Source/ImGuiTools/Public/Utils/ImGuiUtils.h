@@ -9,6 +9,11 @@ struct FInstancedStruct;
 
 #define Ansi(ws) StringCast<char>(ws).Get()
 
+// ImGuiChildFlags_Border was renamed to ImGuiChildFlags_Borders in Dear ImGui 1.91.1
+#if IMGUI_VERSION_NUM < 19110
+#define ImGuiChildFlags_Borders ImGuiChildFlags_Border
+#endif
+
 namespace ImGuiTools
 {
 	namespace Colors

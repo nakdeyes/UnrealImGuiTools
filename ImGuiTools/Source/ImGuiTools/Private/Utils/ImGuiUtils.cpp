@@ -115,8 +115,9 @@ void ImGuiTools::Utils::DrawInstancedStructTable(const char* StringId, const FIn
 			}
 										
 			ImGui::EndTable();
-			ImGui::EndChild();
 		}
+
+		ImGui::EndChild();
 	}
 
 	if (TreeNodeOpen)
