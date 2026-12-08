@@ -15,7 +15,7 @@ namespace GameDebuggerUtil
 	void DrawActorMenu(const char* ActorDesc, AActor* Actor)
 	{
 		const bool ActorValid = IsValid(Actor);
-		const FString ActorMenuStr = FString::Printf(TEXT("%s: %s"), ActorDesc, ActorValid ? *Actor->GetName() : TEXT("*none*"));
+		const FString ActorMenuStr = FString::Printf(TEXT("%hs: %s"), ActorDesc, ActorValid ? *Actor->GetName() : TEXT("*none*"));
 
 		if (!ActorValid)
 		{

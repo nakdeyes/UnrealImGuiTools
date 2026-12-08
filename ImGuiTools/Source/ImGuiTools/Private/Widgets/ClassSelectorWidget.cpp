@@ -139,7 +139,7 @@ void ImGuiTools::FClassSelector::Draw(const char* ID, ImVec2 Size)
 
     ImGui::BeginChild(ID, Size);
 
-    ImGui::BeginChild(Ansi(*FString::Printf(TEXT("%s_Options"), ID)), ImVec2(0.0f, 36.0f), true);
+    ImGui::BeginChild(Ansi(*FString::Printf(TEXT("%hs_Options"), ID)), ImVec2(0.0f, 36.0f), true);
     ImGui::SameLine();
     if (ImGui::SmallButton("Refresh Hierarchy"))
     {
@@ -149,7 +149,7 @@ void ImGuiTools::FClassSelector::Draw(const char* ID, ImVec2 Size)
     ClassNameFilter.Draw();
     ImGui::EndChild();  // Options
 
-    ImGui::BeginChild(Ansi(*FString::Printf(TEXT("%s_Body"), ID)), ImVec2(0.0f, 0.0f), true);
+    ImGui::BeginChild(Ansi(*FString::Printf(TEXT("%hs_Body"), ID)), ImVec2(0.0f, 0.0f), true);
     ClassSelectorUtil::DrawClass(mRootClassInfo.mRootClassInfo, mSelectedClass, *this);
     ImGui::EndChild();  // Body
 
