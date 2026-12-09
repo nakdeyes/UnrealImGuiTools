@@ -27,6 +27,8 @@ public:
 class FImGuiToolsEditorElements
 {
 public:
+	~FImGuiToolsEditorElements();
+
 	// Should be called by the owner.. probably at module startup time
 	void RegisterElements();
 
@@ -37,6 +39,10 @@ private:
 	// Actually registers the elements, assuming the level editor module is present. 
 	void RegisterElements_Internal();
 	TSharedPtr<FUICommandList> CommandList;
+
+	static void RegisterEditorToolTab(TSharedPtr<FImGuiToolWindow> ToolWindow);
+	void OnToolWindowRegistered(TSharedPtr<FImGuiToolWindow> ToolWindow, FName ToolNamespace);
+	FDelegateHandle OnToolWindowRegisteredHandle;
 };
  
 //______________________________________________________________________________________________________________________

@@ -60,6 +60,17 @@ void FImGuiToolsEditorCommands::RegisterCommands()
  
 //______________________________________________________________________________________________________________________
  
+FImGuiToolsEditorElements::~FImGuiToolsEditorElements()
+{
+	if (FImGuiToolsModule* ImGuiToolsModule = FModuleManager::GetModulePtr<FImGuiToolsModule>("ImGuiTools"))
+	{
+		if (ImGuiToolsModule->GetToolsManager().IsValid())
+		{
+			ImGuiToolsModule->GetToolsManager()->OnToolWindowRegistered.Remove(OnToolWindowRegisteredHandle);
+		}
+	}
+}
+
 // Entry point to register elements. Do it now if able, else wait until able then do it.
 void FImGuiToolsEditorElements::RegisterElements()
 {
@@ -102,30 +113,14 @@ void FImGuiToolsEditorElements::RegisterElements_Internal()
 		ToolNamespaceMap& ToolsWindows = ImGuiToolsModule.GetToolsManager()->GetToolsWindows();
 		for (TPair<FName, TArray<TSharedPtr<FImGuiToolWindow>>>& NamespaceToolWindows : ToolsWindows)
 		{
-			const TArray<TSharedPtr<FImGuiToolWindow>>& NamespaceTools = NamespaceToolWindows.Value;
-			for (TSharedPtr<FImGuiToolWindow> ToolWindow : NamespaceTools)
+			for (TSharedPtr<FImGuiToolWindow> ToolWindow : NamespaceToolWindows.Value)
 			{
-				if (ToolWindow->IsEditorToolAllowed())
-				{
-					const FString EditorToolName = FString::Printf(TEXT("%s ImGuiEditorWidget"), *ToolWindow->GetToolName());
-					FGlobalTabmanager::Get()->RegisterNomadTabSpawner(
-						*EditorToolName,
-						FOnSpawnTab::CreateLambda([ToolWindow] (const FSpawnTabArgs& args)
-						{
-							TSharedRef<SDockTab> MyTab = SNew(SDockTab)
-								.TabRole(ETabRole::NomadTab)
-								[
-									SNew(SImGuiToolsEditorWidget) // Embed the custom ImGui widget here
-									.ToolWindow(ToolWindow) // Explicitly capture ToolWindow
-								];
-							return MyTab;
-						})
-					)
-					.SetDisplayName(FText::FromString(EditorToolName))
-					.SetMenuType(ETabSpawnerMenuType::Hidden);
-				}
+				RegisterEditorToolTab(ToolWindow);
 			}
 		}
+
+		// Tools can be registered after this, e.g. by IMGUI_TOOLS_REGISTER_TOOL() before the editor layout is restored.
+		OnToolWindowRegisteredHandle = ImGuiToolsModule.GetToolsManager()->OnToolWindowRegistered.AddRaw(this, &FImGuiToolsEditorElements::OnToolWindowRegistered);
 	}
 	
 	struct Local
@@ -230,6 +225,36 @@ void FImGuiToolsEditorElements::RegisterElements_Internal()
 
 		LevelEditorModule.GetToolBarExtensibilityManager()->AddExtender(NewToolbarExtender);
 	}
+}
+
+void FImGuiToolsEditorElements::RegisterEditorToolTab(TSharedPtr<FImGuiToolWindow> ToolWindow)
+{
+	if (!ToolWindow->IsEditorToolAllowed())
+	{
+		return;
+	}
+
+	const FString EditorToolName = FString::Printf(TEXT("%s ImGuiEditorWidget"), *ToolWindow->GetToolName());
+	FGlobalTabmanager::Get()->RegisterNomadTabSpawner(
+		*EditorToolName,
+		FOnSpawnTab::CreateLambda([ToolWindow] (const FSpawnTabArgs& args)
+		{
+			TSharedRef<SDockTab> MyTab = SNew(SDockTab)
+				.TabRole(ETabRole::NomadTab)
+				[
+					SNew(SImGuiToolsEditorWidget) // Embed the custom ImGui widget here
+					.ToolWindow(ToolWindow) // Explicitly capture ToolWindow
+				];
+			return MyTab;
+		})
+	)
+	.SetDisplayName(FText::FromString(EditorToolName))
+	.SetMenuType(ETabSpawnerMenuType::Hidden);
+}
+
+void FImGuiToolsEditorElements::OnToolWindowRegistered(TSharedPtr<FImGuiToolWindow> ToolWindow, FName ToolNamespace)
+{
+	RegisterEditorToolTab(ToolWindow);
 }
  
 //______________________________________________________________________________________________________________________

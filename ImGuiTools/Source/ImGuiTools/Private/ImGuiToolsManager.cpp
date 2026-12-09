@@ -103,6 +103,15 @@ void FImGuiToolsManager::RegisterToolWindow(TSharedPtr<FImGuiToolWindow> ToolWin
 #if DRAW_IMGUI_TOOLS
 	TArray<TSharedPtr<FImGuiToolWindow>>& NamespaceTools = ToolWindows.FindOrAdd(ToolNamespace);
 	NamespaceTools.Add(ToolWindow);
+
+	// Keep the tools menu in a stable order, whatever order tools register in.
+	NamespaceTools.StableSort([](const TSharedPtr<FImGuiToolWindow>& A, const TSharedPtr<FImGuiToolWindow>& B)
+	{
+		return A->GetToolName() < B->GetToolName();
+	});
+	ToolWindows.KeySort(FNameLexicalLess());
+
+	OnToolWindowRegistered.Broadcast(ToolWindow, ToolNamespace);
 #endif	  // #if DRAW_IMGUI_TOOLS
 }
 

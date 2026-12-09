@@ -22,6 +22,12 @@ public:
 	TSharedPtr<FImGuiToolsGameDebugger> GetGameDebugger();
 
 private:
+	void CreateAutoRegisteredTools();
+	void OnModulesChanged(FName ModuleName, EModuleChangeReason Reason);
+
 	TSharedPtr<FImGuiToolsManager> ToolsManager;
 	TSharedPtr<FImGuiToolsGameDebugger> GameDebugger;
+
+	FDelegateHandle OnPostEngineInitHandle;
+	FDelegateHandle OnModulesChangedHandle;
 };
