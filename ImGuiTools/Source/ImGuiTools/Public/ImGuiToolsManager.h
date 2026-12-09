@@ -46,8 +46,11 @@ public:
 	void Initialize();
 	void Deinitialize();
 
-	// Used to register tools externally
+	// Used to register tools externally. Tools can also use IMGUI_TOOLS_REGISTER_TOOL() (see ImGuiToolWindow.h).
 	void RegisterToolWindow(TSharedPtr<FImGuiToolWindow> ToolWindow, FName ToolNamespace = NAME_None);
+
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnToolWindowRegistered, TSharedPtr<FImGuiToolWindow> /*ToolWindow*/, FName /*ToolNamespace*/);
+	FOnToolWindowRegistered OnToolWindowRegistered;
 
 	ToolNamespaceMap& GetToolsWindows();
 	TSharedPtr<FImGuiToolWindow> GetToolWindow(const FString& ToolWindowName, FName ToolNamespace = NAME_None);

@@ -34,8 +34,22 @@ namespace TagSelectorUtil
     {
         OutRootTags.Reset();
 
+        // GetFilteredGameplayRootTags() is editor only, so reach the root tags through any tag's node instead.
         TArray<TSharedPtr<FGameplayTagNode>> RootNodes;
-        UGameplayTagsManager::Get().GetFilteredGameplayRootTags(FString(), RootNodes);
+        FGameplayTagContainer AllTags;
+        UGameplayTagsManager::Get().RequestAllGameplayTags(AllTags, false);
+        if (!AllTags.IsEmpty())
+        {
+            TSharedPtr<FGameplayTagNode> Node = UGameplayTagsManager::Get().FindTagNode(AllTags.First());
+            while (Node.IsValid() && Node->GetParentTagNode().IsValid())
+            {
+                Node = Node->GetParentTagNode();
+            }
+            if (Node.IsValid())
+            {
+                RootNodes = Node->GetChildTagNodes();
+            }
+        }
         for (const TSharedPtr<FGameplayTagNode>& RootNode : RootNodes)
         {
             const FGameplayTag& RootTag = RootNode->GetCompleteTag();
